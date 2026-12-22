@@ -7,9 +7,10 @@ const App = () => {
   const run = async () => {
     setState({ loading: true });
     try {
-      setState({ data: await invoke('check') });
+      const result = await invoke('check');
+      setState(result.error ? { error: result.error } : { data: result });
     } catch (e) {
-      setState({ error: true });
+      setState({ error: 'Could not reach Decision Check. Reload the ticket and try again.' });
     }
   };
   const { loading, data, error } = state;
@@ -18,8 +19,11 @@ const App = () => {
       <LoadingButton appearance="primary" isLoading={loading} onClick={run}>Check decisions</LoadingButton>
       {error && (
         <SectionMessage appearance="error">
-          <Text>Could not read decisions. Check that you can open Confluence, then try again.</Text>
+          <Text>{error}</Text>
         </SectionMessage>
+      )}
+      {data && data.skipped > 0 && (
+        <Text>{data.skipped} decision page(s) could not be read and were skipped.</Text>
       )}
       {data && data.related.length === 0 && (
         <SectionMessage appearance="information">
